@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>The Alchemist's Study — Spot the Difference</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <p class="brand-note">past midnight · one room · two truths</p>
+    <h1>The Alchemist&rsquo;s Study</h1>
+  </div>
+  <div class="tally">
+    <p class="tally-count"><span id="remaining">7</span><small>differences left</small></p>
+    <p class="tally-clock" id="timer">0:00</p>
+  </div>
+  <div class="controls">
+    <button id="hint" type="button" aria-keyshortcuts="H">Hint</button>
+    <button id="restart" type="button" aria-keyshortcuts="N">New game</button>
+  </div>
+</header>
+
+<main class="table" aria-label="Two almost identical views of an alchemist's study. Click a difference in either picture.">
+  <figure class="plate" id="plate-a">
+    <figcaption class="plate-tag">A</figcaption>
+    <div class="scene" id="scene-a"></div>
+  </figure>
+  <div class="spine" aria-hidden="true"><span>spot all seven</span></div>
+  <figure class="plate" id="plate-b">
+    <figcaption class="plate-tag">B</figcaption>
+    <div class="scene" id="scene-b"></div>
+  </figure>
+
+  <aside class="win" id="win" hidden>
+    <p class="win-note">the study settles</p>
+    <h2>Seven of seven</h2>
+    <p class="win-time" id="win-time">Found in 0:00</p>
+    <button id="again" type="button">Play again</button>
+  </aside>
+</main>
+
+<footer class="baseline">
+  <p id="message">Click a difference in either picture — seven small things are out of place.</p>
+  <p class="keys">H rings a hint · N starts over</p>
+</footer>
+
+<p id="status" class="sr-only" role="status" aria-live="polite"></p>
+<script type="module" src="./src/game.js"></script>
+</body>
+</html>
