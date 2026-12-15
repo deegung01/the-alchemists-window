@@ -195,9 +195,10 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   justify-items: center;
   gap: 5px;
   text-align: center;
-  background: rgba(13, 18, 25, .97);
-  border: 1px solid var(--gold-dim);
-  box-shadow: 0 0 0 4px rgba(13, 18, 25, .5), 0 18px 50px rgba(0, 0, 0, .5);
+  background: #f2e8d4;
+  border: 1px solid #b08a4e;
+  box-shadow: 0 0 0 4px rgba(242, 232, 212, .22), 0 18px 50px rgba(0, 0, 0, .5);
+  color: #1c1a16;
 }
 
 .win[hidden] { display: none; }
@@ -207,11 +208,13 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   font-size: 9px;
   letter-spacing: .26em;
   text-transform: uppercase;
-  color: var(--gold-dim);
+  color: #8a5a2b;
 }
 
-.win h2 { margin: 0; font: 500 30px/1.1 var(--serif); }
-.win-time { margin: 0 0 10px; font: 13px var(--mono); color: var(--muted); }
+.win h2 { margin: 0; font: 500 30px/1.1 var(--serif); color: #1b1a17; }
+.win-time { margin: 0 0 10px; font: 13px var(--mono); color: #5d5447; }
+.win button { color: #6b3f1f; border-color: #b08a4e; }
+.win button:hover { background: rgba(107, 63, 31, .08); border-color: #6b3f1f; }
 
 /* --- footer --- */
 
