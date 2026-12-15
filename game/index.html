@@ -11,8 +11,8 @@
 
 <header class="topbar">
   <div class="brand">
-    <p class="brand-note">past midnight · one room · two truths</p>
-    <h1>The Alchemist&rsquo;s Study</h1>
+    <p class="brand-note" id="game-kicker">past midnight · one room · two truths</p>
+    <h1 id="game-title">The Alchemist&rsquo;s Study</h1>
   </div>
   <div class="tally">
     <p class="tally-count"><span id="remaining">7</span><small>differences left</small></p>
@@ -24,7 +24,32 @@
   </div>
 </header>
 
-<main class="table" aria-label="Two almost identical views of an alchemist's study. Click a difference in either picture.">
+<main class="table" aria-label="Three rooms, each with two almost identical pictures. Click a difference in either picture.">
+  <section class="level-menu" id="menu" aria-label="Choose a room">
+    <div class="menu-head">
+      <p class="menu-note">three rooms · seven differences each</p>
+      <h2>Choose a room to search</h2>
+      <p class="menu-copy">Find every changed thing in both pictures. Gold rings mark what you find; H gives a hint, N starts over.</p>
+    </div>
+    <div class="level-grid">
+      <button class="level-card" type="button" data-level="0">
+        <span class="level-preview" id="preview-0"></span>
+        <span class="level-meta"><strong>The Alchemist's Study</strong><em>Easy · indigo &amp; candlelight</em></span>
+        <span class="level-play">Play room</span>
+      </button>
+      <button class="level-card" type="button" data-level="1">
+        <span class="level-preview" id="preview-1"></span>
+        <span class="level-meta"><strong>The Moonlit Greenhouse</strong><em>Medium · emerald &amp; silver</em></span>
+        <span class="level-play">Play room</span>
+      </button>
+      <button class="level-card" type="button" data-level="2">
+        <span class="level-preview" id="preview-2"></span>
+        <span class="level-meta"><strong>The Clockwork Observatory</strong><em>Hard · brass &amp; midnight</em></span>
+        <span class="level-play">Play room</span>
+      </button>
+    </div>
+  </section>
+
   <figure class="plate" id="plate-a">
     <figcaption class="plate-tag">A</figcaption>
     <div class="scene" id="scene-a"></div>
@@ -36,10 +61,15 @@
   </figure>
 
   <aside class="win" id="win" hidden>
-    <p class="win-note">the study settles</p>
-    <h2>Seven of seven</h2>
+    <div class="win-copy">
+      <p class="win-note">the room settles · seven of seven</p>
+      <h2 id="win-title">The Alchemist's Study</h2>
+    </div>
     <p class="win-time" id="win-time">Found in 0:00</p>
-    <button id="again" type="button">Play again</button>
+    <div class="win-actions">
+      <button id="next" type="button">Next room</button>
+      <button id="again" type="button">Replay</button>
+    </div>
   </aside>
 </main>
 

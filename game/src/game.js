@@ -3,13 +3,15 @@
 // external. The URL's ?shot=start|play|win freezes a deterministic still and
 // raises window.__shotReady for the screenshot harness.
 
-import { DIFFS, buildScene } from './scene.js';
+import { LEVELS } from './levels.js';
 
 const query = new URLSearchParams(window.location.search);
 const shotName = query.get('shot');
-const staged = shotName === 'start' || shotName === 'play' || shotName === 'win';
+const staged = ['menu', 'start', 'play', 'greenhouse', 'win'].includes(shotName);
 
-const TOTAL = DIFFS.length;
+let levelIndex = 0;
+const level = () => LEVELS[levelIndex];
+const diffs = () => level().diffs;
 const NOTES = [392, 440, 523.25, 587.33, 659.25, 783.99, 880]; // one per find
 const MISS_LINES = [
   'Nothing there — that spot tells the truth in both pictures.',
@@ -28,6 +30,11 @@ const ui = {
   status: $('status'),
   win: $('win'),
   winTime: $('win-time'),
+  winTitle: $('win-title'),
+  menu: $('menu'),
+  title: $('game-title'),
+  kicker: $('game-kicker'),
+  next: $('next'),
 };
 
 const state = {
@@ -66,8 +73,12 @@ function mulberry32(seed) {
 // --- board ---
 
 function mount() {
-  ui.scenes[0].innerHTML = buildScene(0);
-  ui.scenes[1].innerHTML = buildScene(1);
+  const room = level();
+  ui.scenes[0].innerHTML = room.build(0);
+  ui.scenes[1].innerHTML = room.build(1);
+  ui.title.textContent = room.title;
+  ui.kicker.textContent = `${room.subtitle} · ${room.palette}`;
+  window.__diffs = room.diffs.map(({ id, x, y, r, label }) => ({ id, x, y, r, label }));
 }
 
 function marksLayer(svg) {
@@ -75,16 +86,20 @@ function marksLayer(svg) {
 }
 
 function stampFound(svg, diff) {
+  const halo = el('circle', {
+    cx: diff.x, cy: diff.y, r: diff.r + 6,
+    fill: 'none', stroke: 'rgba(10,14,20,.8)', 'stroke-width': 5,
+  });
   const ring = el('circle', {
     cx: diff.x, cy: diff.y, r: diff.r + 6,
-    fill: 'none', stroke: '#c8503a', 'stroke-width': 2.4,
+    fill: 'none', stroke: '#e8bd68', 'stroke-width': 2.2,
   });
   const tick = el('path', {
     d: `M${diff.x - 5} ${diff.y + 1}l4 4 7-8`,
-    fill: 'none', stroke: '#c8503a', 'stroke-width': 2.2,
+    fill: 'none', stroke: '#f4d79a', 'stroke-width': 2.2,
     'stroke-linecap': 'round', 'stroke-linejoin': 'round',
   });
-  marksLayer(svg).append(ring, tick);
+  marksLayer(svg).append(halo, ring, tick);
 }
 
 function syncMarks() {
@@ -92,14 +107,14 @@ function syncMarks() {
     const svg = scene.querySelector('svg');
     if (!svg) continue;
     marksLayer(svg).replaceChildren();
-    for (const diff of DIFFS) {
+    for (const diff of diffs()) {
       if (state.found.has(diff.id)) stampFound(svg, diff);
     }
   }
 }
 
 function setCounter() {
-  ui.remaining.textContent = String(TOTAL - state.found.size);
+  ui.remaining.textContent = String(diffs().length - state.found.size);
 }
 
 // --- clock ---
@@ -170,7 +185,7 @@ function onSceneClick(event) {
     registerMiss(event.currentTarget);
     return;
   }
-  const diff = DIFFS.find((d) => d.id === hot.dataset.diff);
+  const diff = diffs().find((d) => d.id === hot.dataset.diff);
   if (!diff) return;
   if (state.found.has(diff.id)) {
     say(`Already circled ${diff.label}.`);
@@ -180,7 +195,7 @@ function onSceneClick(event) {
   syncMarks();
   setCounter();
   note(NOTES[Math.min(state.found.size - 1, NOTES.length - 1)]);
-  const left = TOTAL - state.found.size;
+  const left = diffs().length - state.found.size;
   say(left ? `Found ${diff.label} — ${left} to go.` : `Found ${diff.label}. That's all seven.`);
   announce(`Found ${diff.label}. ${left} differences left.`);
   if (left === 0) finish();
@@ -199,7 +214,7 @@ function registerMiss(scene) {
 
 function hint() {
   if (!ui.win.hidden) return;
-  const left = DIFFS.filter((d) => !state.found.has(d.id));
+  const left = diffs().filter((d) => !state.found.has(d.id));
   if (left.length === 0) return;
   clearHints();
   const pick = left[Math.floor(state.rng() * left.length)];
@@ -231,19 +246,46 @@ function newGame() {
   state.found = new Set();
   state.missLine = 0;
   ui.win.hidden = true;
+  ui.menu.hidden = true;
   mount();
   syncMarks();
   setCounter();
   say('Click a difference in either picture — seven small things are out of place.');
-  announce('New game: seven differences hide between picture A and picture B.');
+  announce(`New game: ${level().title}, seven differences between picture A and picture B.`);
   if (!staged) startClock(0);
+}
+
+function startLevel(index) {
+  levelIndex = index;
+  newGame();
+}
+
+function nextLevel() {
+  if (levelIndex + 1 < LEVELS.length) startLevel(levelIndex + 1);
+  else showMenu();
+}
+
+function showMenu() {
+  stopClock();
+  clearHints();
+  ui.win.hidden = true;
+  ui.menu.hidden = false;
+  ui.clock.textContent = '0:00';
+  for (let i = 0; i < LEVELS.length; i += 1) {
+    const preview = $(`preview-${i}`);
+    if (preview) preview.innerHTML = LEVELS[i].build(0);
+  }
+  say('Choose a room. Each hides seven changed things.');
+  announce('Choose one of three rooms.');
 }
 
 function finish() {
   stopClock();
   ui.winTime.textContent = `Found in ${clockText()}`;
+  ui.winTitle.textContent = level().title;
+  ui.next.textContent = levelIndex + 1 < LEVELS.length ? 'Next room' : 'All rooms';
   ui.win.hidden = false;
-  say('All seven found — the study settles.');
+  say('All seven found — the room settles.');
   announce(`All seven differences found in ${clockText()}.`);
   [523.25, 659.25, 783.99, 1046.5]
     .forEach((f, i) => note(f, { delay: i * 0.11, dur: i === 3 ? 0.3 : 0.12, gain: 0.028 }));
@@ -252,23 +294,34 @@ function finish() {
 // --- ?shot staging: deterministic stills for the kit's screenshots ---
 
 const STAGES = {
-  start: { found: [], clock: 0, note: 'Seven small things are out of place. Click either picture to begin.' },
-  play: { found: ['moon', 'potion', 'tail'], clock: 37, note: 'Three circled — four still hide in plain sight.' },
-  win: { found: DIFFS.map((d) => d.id), clock: 72, note: 'All seven found — the study settles.' },
+  menu: { menu: true },
+  start: { level: 0, found: [], clock: 0, note: 'Seven small things are out of place. Click either picture to begin.' },
+  play: { level: 0, found: ['moon', 'potion', 'tail'], clock: 37, note: 'Three circled — four still hide in plain sight.', hint: true },
+  greenhouse: { level: 1, found: ['flowers', 'moth', 'spout', 'pot', 'pane'], clock: 58, note: 'Five found in the greenhouse — two still hide among the leaves.' },
+  win: { level: 2, found: null, clock: 84, note: 'All seven found — the observatory falls quiet.' },
 };
 
 function stage(name) {
   const plan = STAGES[name];
   if (!plan) return;
-  state.found = new Set(plan.found);
+  if (plan.menu) {
+    showMenu();
+    return;
+  }
+  levelIndex = plan.level;
+  state.found = new Set(plan.found ?? level().diffs.map((d) => d.id));
   state.elapsed = plan.clock;
   ui.clock.textContent = clockText();
+  ui.menu.hidden = true;
   mount();
   syncMarks();
   setCounter();
   say(plan.note);
+  if (plan.hint) hint();
   if (name === 'win') {
     ui.winTime.textContent = `Found in ${clockText()}`;
+    ui.winTitle.textContent = level().title;
+    ui.next.textContent = 'All rooms';
     ui.win.hidden = false;
   }
 }
@@ -278,17 +331,18 @@ function wire() {
   $('hint').addEventListener('click', hint);
   $('restart').addEventListener('click', newGame);
   $('again').addEventListener('click', newGame);
+  $('next').addEventListener('click', nextLevel);
+  for (const card of document.querySelectorAll('.level-card')) {
+    card.addEventListener('click', () => startLevel(Number(card.dataset.level)));
+  }
   window.addEventListener('keydown', (event) => {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     const key = event.key.toLowerCase();
     if (key === 'h') hint();
     else if (key === 'n') newGame();
-    else if (key === 'escape' && !ui.win.hidden) newGame();
+    else if (key === 'escape') showMenu();
   });
 }
-
-// A small handle for automated checks: the difference centres, in view-box units.
-window.__diffs = DIFFS.map(({ id, x, y, r, label }) => ({ id, x, y, r, label }));
 
 wire();
 if (staged) {
@@ -297,5 +351,5 @@ if (staged) {
     window.__shotReady = true;
   }));
 } else {
-  newGame();
+  showMenu();
 }
