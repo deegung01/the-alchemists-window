@@ -1,15 +1,15 @@
 [
   {
-    "name": "1-menu.jpg",
-    "query": "?shot=menu"
-  },
-  {
-    "name": "2-study.jpg",
+    "name": "1-study.jpg",
     "query": "?shot=play"
   },
   {
-    "name": "3-greenhouse.jpg",
+    "name": "2-greenhouse.jpg",
     "query": "?shot=greenhouse"
+  },
+  {
+    "name": "3-menu.jpg",
+    "query": "?shot=menu"
   },
   {
     "name": "4-observatory.jpg",
